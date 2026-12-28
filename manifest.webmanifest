@@ -1,0 +1,9 @@
+{
+  "name": "Karaoke Connect",
+  "short_name": "Karaoke",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#100d1b",
+  "theme_color": "#100d1b",
+  "description": "Transforme seu celular em microfone e divirta-se cantando."
+}

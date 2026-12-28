@@ -30,6 +30,25 @@ export function connectionStatus(pc){
 }
 export function validSignal(signal){return !!(signal&&typeof signal.id==='string'&&/^[a-f0-9]{32}$/.test(signal.id)&&typeof signal.sdp==='string'&&signal.sdp.length>=10&&signal.sdp.length<=20000)}
 export function stopTracks(stream){if(stream)for(const track of stream.getTracks())track.stop()}
+// Preferred target, not a guarantee. Old Chromium exposes only a minimum-delay hint.
+export function setLatencyPreference(receiver,mode){
+ if(!receiver)return {method:'none',applied:false};
+ const ms=mode==='auto'?null:mode==='minimum'?0:10;
+ if('jitterBufferTarget' in receiver){
+  try{
+   receiver.jitterBufferTarget=ms;
+   if(receiver.jitterBufferTarget===ms)return {method:'target',applied:true,ms};
+  }catch{}
+ }
+ if('playoutDelayHint' in receiver){
+  try{
+   const hint=ms===null?null:0; // seconds; legacy hint is a minimum, not an exact target
+   receiver.playoutDelayHint=hint;
+   if(receiver.playoutDelayHint===hint)return {method:'legacy',applied:true,ms:hint===null?null:0};
+  }catch{}
+ }
+ return {method:'unsupported',applied:false};
+}
 export function statsValues(report,previous){
  let audio=null,route=null,transport=null;
  report.forEach(r=>{
@@ -38,12 +57,17 @@ export function statsValues(report,previous){
   if(r.type==='candidate-pair'&&r.state==='succeeded'&&(r.nominated||r.selected))route=r;
  });
  if(transport)route=report.get(transport.selectedCandidatePairId)||route;
- let buffer=null,next=null;
+ let buffer=null,minimum=null,target=null,next=null;
  if(audio&&Number.isFinite(audio.jitterBufferDelay)&&Number.isFinite(audio.jitterBufferEmittedCount)){
-  next={id:audio.id,delay:audio.jitterBufferDelay,count:audio.jitterBufferEmittedCount};
-  const count=previous?.id===next.id?next.count-previous.count:next.count;
-  const delay=previous?.id===next.id?next.delay-previous.delay:next.delay;
-  if(count>0&&delay>=0)buffer=1000*delay/count;
+  next={id:audio.id,delay:audio.jitterBufferDelay,count:audio.jitterBufferEmittedCount,min:audio.jitterBufferMinimumDelay,target:audio.jitterBufferTargetDelay};
+  const prior=previous?.id===next.id?previous:null;
+  const count=next.count-(prior?.count||0);
+  const delta=key=>{
+   if(!Number.isFinite(next[key])||(prior&&!Number.isFinite(prior[key])))return null;
+   const v=next[key]-(prior?prior[key]:0);
+   return count>0&&v>=0?1000*v/count:null;
+  };
+  buffer=delta('delay');minimum=delta('min');target=delta('target');
  }
- return {rtt:route&&Number.isFinite(route.currentRoundTripTime)?route.currentRoundTripTime*1000:null,buffer,next};
+ return {rtt:route&&Number.isFinite(route.currentRoundTripTime)?route.currentRoundTripTime*1000:null,buffer,minimum,target,next};
 }

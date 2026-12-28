@@ -1,5 +1,5 @@
 import {$,db,ref,set,update,remove,onValue,onDisconnect,identity,serverNow,randomId,randomDigits,validId,show,errorText} from './pair-core.js?v=4.0.0';
-import {createVoiceReceiver} from './voice-tv.js?v=4.1.0';
+import {createVoiceReceiver} from './voice-tv.js?v=4.2.0';
 const voice=createVoiceReceiver();
 let uid=null,rid=null,roomRef=null,codeRef=null,unsub=null,expireTimer=null,codeTimer=null,activeMember=null,lastCommand=null,epoch=0,starting=false,approving=false;
 let player=null,playerReady=false,playerEpoch=0,pendingVideo=null,desiredPlay=true,ytPromise=null;
@@ -86,7 +86,7 @@ $('start').onclick=async()=>{
  unsub=onValue(roomRef,renderRoom,e=>{endRoom(errorText(e))});
  codeTimer=setTimeout(()=>{if(!activeMember)endRoom('Código expirado. Gere outro.')},600000);
  expireTimer=setTimeout(()=>endRoom('Sessão expirada. Gere outro código.'),7200000);
- }catch(e){console.error('Karaoke Connect V4.1 — etapa:',phase,'código:',e?.code||e?.name||'unknown');await endRoom(phase+': '+errorText(e))}
+ }catch(e){console.error('Karaoke Connect V4.2 — etapa:',phase,'código:',e?.code||e?.name||'unknown');await endRoom(phase+': '+errorText(e))}
  finally{starting=false;if(!roomRef)$('start').disabled=false}
 };
 $('end').onclick=()=>endRoom();

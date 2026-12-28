@@ -1,0 +1,7 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d1b"><title>Karaoke Connect — TV</title><link rel="stylesheet" href="./pair.css"></head><body class="tv"><main>
+<header><div class="brand"><span class="logo">♫</span>KARAOKE CONNECT · TV</div><a href="./index.html">Voltar ao início</a></header>
+<h1>Seu palco está pronto</h1>
+<div class="grid">
+ <section class="card"><h2>Conectar celular</h2><p>Abra Modo Controle no celular e digite o código abaixo.</p><button id="start" class="full">Gerar código de pareamento</button><section id="session" hidden><div class="code" id="code">------</div><p id="status" class="status" role="status">Aguardando…</p><p class="small">Confirme na TV o PIN exibido no seu celular antes de autorizar.</p><div id="requests"></div><button id="end" class="secondary full">Encerrar sessão</button></section><p id="error" role="alert" class="small"></p></section>
+ <section class="card"><h2 id="videoTitle">Palco</h2><div class="stage" id="stage"><p>Após parear, escolha um vídeo autorizado pelo celular.</p></div><p id="playerStatus" class="small" style="margin-top:10px">Aguardando seleção de vídeo.</p><p class="small">Use o controle da TV para iniciar o vídeo se o navegador bloquear a reprodução automática.</p></section>
+</div></main><script type="module" src="./tv.js"></script></body></html>

@@ -1,0 +1,26 @@
+:root{color-scheme:dark;--bg:#100d1b;--panel:#211a31;--purple:#ae86ff;--pink:#ef83cf;--mint:#6be3b4;--muted:#c2b6d1}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% 0,#34224e,transparent 55%),var(--bg);color:#fffaff;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:480px;margin:auto;padding:24px 18px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand{font-weight:900;letter-spacing:.03em}.logo{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(130deg,var(--purple),var(--pink));color:#21152e;margin-right:8px}
+a{color:#d6beff}h1,h2,p{margin:0 0 12px}h1{font-size:30px;line-height:1.18}h2{font-size:20px}
+p,.small{color:var(--muted)}.small{font-size:14px}
+.card{background:linear-gradient(145deg,#281e3b,#1b1628);border:1px solid #ffffff18;border-radius:20px;padding:20px;margin:16px 0}
+label{display:block;font-weight:700;margin-top:10px}
+input,select{font:inherit;color:white;width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff28;background:#171222;margin:6px 0 12px}
+button,.btn{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:13px;background:linear-gradient(110deg,var(--purple),var(--pink));color:#21152e;padding:12px 18px;text-decoration:none;display:inline-block}
+button.secondary,.btn.secondary{background:#ffffff12;color:white;border:1px solid #ffffff25}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd36d;outline-offset:4px}
+.full{width:100%}.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.row>*{flex:1}
+.status{color:var(--mint);font-weight:750}.code{font-weight:900;font-size:clamp(36px,9vw,76px);letter-spacing:.16em;line-height:1.2;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+body.tv main{max-width:1500px;padding:28px 48px}
+body.tv header{margin-bottom:14px}body.tv h1{font-size:clamp(30px,3vw,50px)}
+body.tv .grid{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2fr);gap:24px;align-items:start}
+body.tv .card{margin:0}body.tv .code{font-size:clamp(36px,5vw,84px)}
+body.tv .stage{aspect-ratio:16 / 9;min-height:220px;background:#060509;border-radius:16px;display:grid;place-items:center;overflow:hidden}
+body.tv .stage iframe,body.tv .stage #yt-slot{height:100%;width:100%;min-height:220px;border:0}
+body.tv .stage p{padding:25px;text-align:center}
+.req{padding:12px 0;border-top:1px solid #ffffff20}
+@media(max-width:700px){body.tv main{padding:16px}body.tv .grid{grid-template-columns:1fr}}

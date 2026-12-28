@@ -1,25 +1,23 @@
-# Karaoke Connect — V1
+# Karaoke Connect — V2: player YouTube
 
-## O que esta versão já faz
-- Interface mobile responsiva (PWA).
-- Biblioteca demonstrativa com busca e seleção.
-- Prévia de palco e letras ilustrativas.
-- Solicita permissão e capta o microfone real do celular.
-- Exibe medidor de nível de áudio em tempo real.
-- Guarda um recorde local demonstrativo no navegador (estrutura pronta para evolução).
+## Instalação no GitHub Pages
+Extraia o ZIP e envie os quatro arquivos para a raiz do repositório, substituindo os da V1. Faça commit na branch main. Aguarde a publicação e recarregue a página (se necessário, feche e reabra o site para atualizar o cache).
 
-## O que ainda NÃO faz
-- Não transmite voz para a televisão.
-- Não descobre TVs automaticamente nem faz pareamento real.
-- Não reproduz instrumentais licenciados nem vídeos do YouTube.
-- Não calcula afinação, ritmo ou pontuação vocal real.
-- O ranking entre amigos ainda usa dados ilustrativos.
+## Teste no iPhone
+1. Abra o site publicado por HTTPS.
+2. Entre em Músicas. No YouTube, escolha um vídeo que você tem autorização para reproduzir e que permita incorporação; use Compartilhar > Copiar link.
+3. Cole o link, dê um nome opcional e toque em Adicionar e abrir palco.
+4. Toque em Play no player oficial.
+5. Ative o microfone abaixo do vídeo. Permita o acesso e confira o medidor.
+6. Volte à biblioteca e confira se o vídeo foi salvo. O armazenamento é local.
+7. Saia do palco: o player é desmontado e, ao sair das telas de microfone/palco, a captura é encerrada.
 
-## Como testar
-1. Hospede a pasta em um serviço HTTPS (por exemplo, GitHub Pages ou outro host estático).
-2. Abra o endereço HTTPS no Safari (iPhone) ou Chrome (Android).
-3. Autorize o microfone na tela Microfone.
-4. Fale ou cante e observe o medidor de áudio.
-5. Para instalar como app, use "Adicionar à Tela de Início" no iPhone ou "Instalar app/Adicionar à tela inicial" no Android, se o navegador oferecer.
+Aceita links watch, youtu.be, shorts, live e embed, ou identificadores de 11 caracteres. Não usa chave da API, não busca nem baixa mídia automaticamente. A reprodução ocorre no player oficial com seus controles, anúncios e restrições.
 
-**Importante:** o acesso ao microfone exige contexto seguro (HTTPS ou localhost). Abrir o HTML diretamente como arquivo pode impedir a permissão.
+## Limitações
+- A pesquisa na biblioteca é local; ainda não existe pesquisa integrada pela Data API.
+- A reprodução depende de internet, permissão de incorporação e condições do YouTube.
+- A captação foi integrada ao palco, mas não transmite nem amplifica a voz.
+- Pareamento com TV, pontuação por afinação e ranking online ainda não foram implementados.
+- Letras são exibidas pelo próprio vídeo; não há letras sincronizadas independentes.
+- A atualização do service worker substitui o cache antigo e prefere a rede; pode exigir reabrir a página após a publicação.

@@ -24,13 +24,15 @@ input[type=range]{width:100%;accent-color:var(--purple)}input[type=search]{width
 .toast{display:none;position:fixed;z-index:10;bottom:90px;left:50%;transform:translateX(-50%);background:#f7efff;color:#21152e;padding:11px 15px;border-radius:12px;font-weight:800;white-space:nowrap}
 .lyrics{text-align:center;font-size:22px;line-height:1.55;font-weight:850;color:#cbbce0;padding:20px 5px}.lyrics strong{color:white}
 @media(min-width:600px){body{padding:20px 0}.app{border:1px solid #ffffff15;border-radius:25px;min-height:calc(100vh - 40px)}}
+input[type=text]{width:100%;padding:13px;border-radius:13px;border:1px solid #ffffff22;background:#ffffff0c;color:white;font:inherit;margin:6px 0 12px}
+label{display:block;font-weight:750;margin-top:8px}.full{width:100%}.youtube-player{width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:14px;display:block;background:#09070d}.button-link{display:block;text-align:center;text-decoration:none}.error{color:#ffb3bd;font-size:13px;margin-top:8px}.stack-buttons{display:grid;gap:9px;margin-top:12px}.song .grow{overflow-wrap:anywhere}.song .play{flex-shrink:0;cursor:pointer}.song .delete{background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer}.toast{white-space:normal;max-width:calc(100% - 24px);width:max-content;text-align:center}
 </style>
 </head>
 <body><main class="app">
 <header><div class="brand"><div class="logo">♫</div>KARAOKE CONNECT</div><div class="avatar">K</div></header>
 
 <section id="home" class="screen active">
-<div class="hero"><div class="eyebrow">Sua casa, seu palco</div><h1>Solte a voz.<br>Ganhe estrelas.</h1><p>Use o celular como microfone e transforme sua sala em um palco de karaokê.</p><button class="btn primary" onclick="go('connect')">Conectar minha TV →</button></div>
+<div class="hero"><div class="eyebrow">Sua casa, seu palco</div><h1>Solte a voz.<br>Ganhe estrelas.</h1><p>Use o celular como microfone e transforme sua sala em um palco de karaokê.</p><button class="btn primary" onclick="go('library')">Escolher música →</button></div>
 <div class="section"><div class="head"><h2>Seu desempenho</h2><span class="link" onclick="go('ranking')">Ver ranking</span></div><div class="card row"><div style="font-size:30px">🏆</div><div class="grow"><b>Melhor pontuação</b><div class="small">Recorde salvo neste aparelho</div></div><strong id="homeBest" style="font-size:22px;color:var(--gold)">0</strong></div></div>
 <div class="section"><div class="head"><h2>Escolha uma música</h2><span class="link" onclick="go('library')">Biblioteca</span></div><div class="card" id="homeSongs"></div></div>
 <div class="section"><div class="head"><h2>Conexão</h2><span class="pill" id="tvPill">Não conectado</span></div><div class="card row"><div class="device">📺</div><div class="grow"><b id="tvName">Nenhuma TV conectada</b><div class="small">Android TV / Google TV</div></div><button class="btn secondary" onclick="go('connect')">Abrir</button></div></div>
@@ -38,11 +40,16 @@ input[type=range]{width:100%;accent-color:var(--purple)}input[type=search]{width
 
 <section id="connect" class="screen"><button class="back" onclick="go('home')">← Voltar</button><div class="eyebrow">Rede local</div><h1>Conectar à TV</h1><p>Para a versão completa, celular e TV ficarão na mesma rede Wi-Fi.</p><div class="card" style="margin-top:20px"><div class="row"><div class="device">📺</div><div class="grow"><b>Receptor Karaoke Connect</b><div class="small">Android TV / Google TV</div></div></div><button class="btn primary" style="width:100%;margin-top:17px" onclick="pairDemo()">Simular pareamento</button></div><div class="card center" style="margin-top:13px"><div class="eyebrow">Código de demonstração</div><h1 style="letter-spacing:7px">482 916</h1><p class="small">O pareamento real depende da instalação do receptor na televisão.</p></div></section>
 
-<section id="library" class="screen"><button class="back" onclick="go('home')">← Voltar</button><div class="eyebrow">Biblioteca de demonstração</div><h1>Escolha sua música</h1><p>Selecione uma faixa para abrir o palco.</p><input type="search" id="search" placeholder="Buscar música ou artista" oninput="renderSongs()"><div class="card" id="allSongs"></div><p class="small" style="margin-top:12px">Músicas demonstrativas. A versão de produção usará instrumentais e letras com licenças apropriadas.</p></section>
+<section id="library" class="screen"><button class="back" onclick="go('home')">← Voltar</button><div class="eyebrow">YouTube</div><h1>Escolha sua música</h1><p>Adicione um vídeo autorizado para reprodução incorporada.</p>
+<div class="card section"><form id="videoForm"><label for="videoUrl">Link do vídeo</label><input type="text" id="videoUrl" placeholder="https://youtu.be/…" inputmode="url" autocomplete="off" required><label for="videoTitle">Nome da música (opcional)</label><input type="text" id="videoTitle" maxlength="100" placeholder="Nome para sua biblioteca"><button class="btn primary full" type="submit">Adicionar e abrir palco</button><div id="videoError" class="error" role="alert"></div></form><p class="small" style="margin-top:10px">Use Compartilhar → Copiar link no YouTube e cole aqui. Alguns vídeos não permitem incorporação.</p><a class="btn secondary button-link" style="margin-top:12px" href="https://www.youtube.com/" target="_blank" rel="noopener">Abrir YouTube para escolher um vídeo ↗</a></div>
+<div class="head"><h2>Minha biblioteca</h2><span class="small">Neste aparelho</span></div><input type="search" id="search" placeholder="Buscar vídeos salvos" oninput="renderSongs()"><div class="card" id="allSongs"></div></section>
 
-<section id="mic" class="screen"><button class="back" onclick="go('home')">← Voltar</button><div class="eyebrow center">Microfone do celular</div><h1 class="center">É sua vez de cantar!</h1><div class="center"><span class="pill" id="micState">Microfone desligado</span></div><button class="bigmic" id="micBtn" onclick="toggleMic()">🎤</button><div class="center"><b id="micText">Toque para permitir o microfone</b><p class="small" style="margin-top:6px">O navegador pedirá autorização para usar o microfone.</p></div><div class="card" style="margin-top:23px"><div class="row"><b class="grow">Nível de entrada do áudio</b><b id="levelText">0%</b></div><div class="meter" style="margin:12px 0"><span id="levelBar"></span></div><div class="row"><b class="grow">Volume de referência</b><b id="volText">80%</b></div><input type="range" min="0" max="100" value="80" oninput="document.getElementById('volText').textContent=this.value+'%'"><p class="small" style="margin-top:10px">A captura do microfone funciona nesta versão. A transmissão para a TV e a análise de afinação serão adicionadas na próxima integração.</p></div><button class="btn secondary" style="width:100%;margin-top:13px" onclick="stopMic();go('stage')">Ir para o palco</button></section>
+<section id="mic" class="screen"><button class="back" onclick="go('home')">← Voltar</button><div class="eyebrow center">Microfone do celular</div><h1 class="center">É sua vez de cantar!</h1><div class="center"><span class="pill" id="micState">Microfone desligado</span></div><button class="bigmic" id="micBtn" onclick="toggleMic()">🎤</button><div class="center"><b id="micText">Toque para permitir o microfone</b><p class="small" style="margin-top:6px">O navegador pedirá autorização para usar o microfone.</p></div><div class="card" style="margin-top:23px"><div class="row"><b class="grow">Nível de entrada do áudio</b><b id="levelText">0%</b></div><div class="meter" style="margin:12px 0"><span id="levelBar"></span></div><div class="row"><b class="grow">Volume de referência</b><b id="volText">80%</b></div><input type="range" min="0" max="100" value="80" oninput="document.getElementById('volText').textContent=this.value+'%'"><p class="small" style="margin-top:10px">A captura do microfone funciona nesta versão. A transmissão para a TV e a análise de afinação serão adicionadas na próxima integração.</p></div><button class="btn secondary" style="width:100%;margin-top:13px" onclick="go(selected?'stage':'library')">Voltar ao palco</button></section>
 
-<section id="stage" class="screen"><button class="back" onclick="go('home')">← Voltar</button><div class="eyebrow center">Prévia do palco</div><h1 class="center" id="stageTitle">Evidências</h1><p class="center" id="stageArtist">Chitãozinho & Xororó</p><div class="card center" style="margin-top:18px;background:linear-gradient(145deg,#352347,#171222)"><div style="font-size:38px">🎶</div><div class="lyrics">Quando eu digo que deixei de te amar<br><strong>É porque eu te amo</strong></div><span class="pill">Instrumental demonstrativo</span></div><button class="btn primary" style="width:100%;margin-top:16px" onclick="go('mic')">Abrir microfone</button><p class="small" style="margin-top:12px">Esta é uma prévia visual. Ainda não reproduz a faixa nem envia o vídeo à televisão.</p></section>
+<section id="stage" class="screen"><button class="back" onclick="go('library')">← Músicas</button><div class="eyebrow center">Palco · YouTube</div><h1 class="center" id="stageTitle">Seu palco</h1><p class="center" id="stageArtist">Escolha um vídeo</p>
+<div class="card" style="margin-top:18px;padding:10px"><div id="player"><p class="center">Selecione um vídeo na biblioteca.</p></div><div id="playerActions" hidden><p class="small" style="margin-top:10px">Toque no play do YouTube. Se a incorporação não estiver disponível, escolha outro vídeo.</p><a id="openYouTube" class="btn secondary button-link" style="margin-top:10px" target="_blank" rel="noopener">Abrir no YouTube ↗</a></div></div>
+<div class="card section"><div class="row"><b class="grow">Microfone</b><span class="pill" id="stageMicState">Desligado</span></div><div class="meter" style="margin:12px 0"><span id="stageLevelBar"></span></div><div class="row"><span class="small grow">Nível de entrada</span><b id="stageLevelText">0%</b></div><button class="btn primary full" id="stageMicBtn" style="margin-top:12px" onclick="toggleMic()">🎤 Ativar microfone</button><p class="small" style="margin-top:10px">A voz é captada localmente para o medidor. Ainda não há amplificação, afinação automática ou envio à TV.</p></div><button class="btn secondary full" onclick="go('library')">Escolher outro vídeo</button>
+</section>
 
 <section id="result" class="screen"><button class="back" onclick="go('home')">← Início</button><div class="eyebrow center">Resultado demonstrativo</div><div class="scorebox" style="margin-top:13px"><div style="font-size:36px">🏆</div><div class="score" id="resultScore">0</div><div class="stars" id="resultStars">☆☆☆☆☆</div><h2 id="resultTitle">Continue praticando!</h2><p class="small">Pontuação de demonstração, não avaliação vocal real.</p><div class="stats"><div class="stat"><strong>—</strong><small>Afinação</small></div><div class="stat"><strong>—</strong><small>Ritmo</small></div><div class="stat"><strong>—</strong><small>Precisão</small></div></div></div><button class="btn primary" style="width:100%;margin-top:15px" onclick="go('ranking')">Ver ranking</button></section>
 
@@ -50,20 +57,114 @@ input[type=range]{width:100%;accent-color:var(--purple)}input[type=search]{width
 </main>
 <nav class="nav"><button class="active" data-id="home" onclick="go('home')"><b>⌂</b>Início</button><button data-id="library" onclick="go('library')"><b>♫</b>Músicas</button><button data-id="mic" onclick="go('mic')"><b>🎤</b>Microfone</button><button data-id="ranking" onclick="go('ranking')"><b>🏆</b>Ranking</button></nav><div class="toast" id="toast"></div>
 <script>
-const tracks=[{title:'Evidências',artist:'Chitãozinho & Xororó',emoji:'🎸'},{title:'A Lenda',artist:'Sandy & Junior',emoji:'✨'},{title:'Velha Infância',artist:'Tribalistas',emoji:'🌙'},{title:'Anna Júlia',artist:'Los Hermanos',emoji:'🎹'}];
-let selected=tracks[0],stream=null,ctx=null,analyser=null,raf=0;
+const $=id=>document.getElementById(id);
+const videoKey='kc_youtube_v2';
+const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id);
+function parseVideoId(input){
+  let value=input.trim();
+  if(validId(value))return value;
+  try{
+    const url=new URL(value);
+    if(!['https:','http:'].includes(url.protocol)||url.username||url.password||url.port)return null;
+    const host=url.hostname.toLowerCase(), parts=url.pathname.split('/').filter(Boolean);
+    let id=null;
+    if(host==='youtu.be'&&parts.length===1)id=parts[0];
+    else if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'].includes(host)){
+      if(url.pathname==='/watch')id=url.searchParams.get('v');
+      else if(parts.length===2&&['shorts','live','embed'].includes(parts[0]))id=parts[1];
+    }
+    return validId(id)?id:null;
+  }catch{return null}
+}
+function loadTracks(){try{const data=JSON.parse(localStorage.getItem(videoKey)||'[]');return Array.isArray(data)?data.filter(t=>t&&validId(t.id)&&typeof t.title==='string').slice(0,100):[]}catch{return []}}
+let tracks=loadTracks(),selected=null,stream=null,ctx=null,analyser=null,raf=0,micRequest=0,micPending=false;
+let screen='home';
 const bestKey='kc_best_v1';
-function best(){return Number(localStorage.getItem(bestKey)||0)}
-function refreshBest(){document.getElementById('homeBest').textContent=best().toLocaleString('pt-BR');document.getElementById('rankBest').textContent=best().toLocaleString('pt-BR');document.getElementById('friendScore').textContent=best().toLocaleString('pt-BR')}
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));if(id==='library')renderSongs();if(id==='ranking')refreshBest();window.scrollTo(0,0)}
-function trackHtml(t){return `<div class="song"><div class="art">${t.emoji}</div><div class="grow"><b>${t.title}</b><small>${t.artist}</small></div><button class="play" onclick="pick('${t.title.replace(/'/g,"\\'")}')">▶</button></div>`}
-function renderSongs(){let q=(document.getElementById('search').value||'').toLowerCase();document.getElementById('allSongs').innerHTML=tracks.filter(t=>(t.title+' '+t.artist).toLowerCase().includes(q)).map(trackHtml).join('')||'<p>Nenhuma música encontrada.</p>'}
-function pick(title){selected=tracks.find(t=>t.title===title)||tracks[0];document.getElementById('stageTitle').textContent=selected.title;document.getElementById('stageArtist').textContent=selected.artist;go('stage')}
+function best(){try{return Number(localStorage.getItem(bestKey)||0)}catch{return 0}}
+function refreshBest(){$('homeBest').textContent=best().toLocaleString('pt-BR');$('rankBest').textContent=best().toLocaleString('pt-BR');$('friendScore').textContent=best().toLocaleString('pt-BR')}
+function go(id){
+  if(screen==='stage'&&id!=='stage')unmountPlayer();
+  if(!['stage','mic'].includes(id))stopMic();
+  screen=id;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id||(id==='stage'&&b.dataset.id==='library')));
+  if(id==='library'||id==='home')renderSongs();
+  if(id==='stage')mountPlayer();
+  if(id==='ranking')refreshBest();
+  window.scrollTo(0,0);
+}
+function saveTracks(){try{localStorage.setItem(videoKey,JSON.stringify(tracks));return true}catch{notify('Não foi possível salvar nesta sessão.');return false}}
+function trackRow(t,allowDelete){
+  const row=document.createElement('div');row.className='song';
+  const art=document.createElement('div');art.className='art';art.textContent='▶';
+  const info=document.createElement('div');info.className='grow';
+  const title=document.createElement('b');title.textContent=t.title;
+  const subtitle=document.createElement('small');subtitle.textContent='YouTube';
+  info.append(title,subtitle);
+  const play=document.createElement('button');play.className='play';play.textContent='▶';play.setAttribute('aria-label','Abrir '+t.title);play.onclick=()=>pick(t.id);
+  row.append(art,info,play);
+  if(allowDelete){const del=document.createElement('button');del.className='delete';del.textContent='×';del.setAttribute('aria-label','Remover '+t.title);del.onclick=()=>{tracks=tracks.filter(entry=>entry.id!==t.id);if(selected?.id===t.id)selected=null;saveTracks();renderSongs()};row.append(del)}
+  return row;
+}
+function renderSongs(){
+  const q=$('search').value.toLowerCase().trim();
+  for(const [el,list,del] of [[$('homeSongs'),tracks.slice(0,2),false],[$('allSongs'),tracks.filter(t=>t.title.toLowerCase().includes(q)),true]]){
+    el.replaceChildren(...list.map(t=>trackRow(t,del)));
+    if(!list.length){const p=document.createElement('p');p.textContent=q&&del?'Nenhum vídeo encontrado.':'Adicione um vídeo do YouTube para começar.';el.append(p)}
+  }
+}
+function pick(id){selected=tracks.find(t=>t.id===id)||null;if(selected)go('stage')}
+function unmountPlayer(){$('player').replaceChildren();$('playerActions').hidden=true}
+function mountPlayer(){
+  if(!selected){go('library');return}
+  $('stageTitle').textContent=selected.title;$('stageArtist').textContent='Vídeo selecionado da sua biblioteca';
+  const current=$('player').querySelector('iframe');
+  if(current?.dataset.videoId===selected.id)return;
+  const frame=document.createElement('iframe');frame.className='youtube-player';frame.title='Player oficial do YouTube';frame.dataset.videoId=selected.id;
+  frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';frame.allowFullscreen=true;
+  frame.src='https://www.youtube.com/embed/'+selected.id+'?playsinline=1';
+  $('player').replaceChildren(frame);
+  $('openYouTube').href='https://www.youtube.com/watch?v='+selected.id;$('playerActions').hidden=false;
+}
+$('videoForm').addEventListener('submit',e=>{
+  e.preventDefault();const id=parseVideoId($('videoUrl').value);
+  if(!id){$('videoError').textContent='Cole um link válido de um vídeo do YouTube.';return}
+  $('videoError').textContent='';
+  const existing=tracks.find(t=>t.id===id);const custom=$('videoTitle').value.trim();
+  const t={id,title:custom||existing?.title||'Vídeo '+id};
+  tracks=[t,...tracks.filter(entry=>entry.id!==id)].slice(0,100);saveTracks();
+  $('videoForm').reset();$('search').value='';pick(id);
+});
 function pairDemo(){document.getElementById('tvName').textContent='TV pareada (simulação)';document.getElementById('tvPill').textContent='Pareamento simulado';notify('Pareamento visual concluído. O receptor real ainda será instalado.');go('home')}
 function notify(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600)}
-async function toggleMic(){if(stream){stopMic();return}if(!navigator.mediaDevices?.getUserMedia){notify('Microfone indisponível. Abra o app por HTTPS em um navegador compatível.');return}try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});ctx=new (window.AudioContext||window.webkitAudioContext)();let src=ctx.createMediaStreamSource(stream);analyser=ctx.createAnalyser();analyser.fftSize=512;src.connect(analyser);document.getElementById('micBtn').classList.add('live');document.getElementById('micBtn').textContent='⏹';document.getElementById('micState').textContent='Microfone ativo';document.getElementById('micText').textContent='Áudio sendo captado pelo celular';meterLoop();notify('Microfone ativado!')}catch(e){notify(e.name==='NotAllowedError'?'Permita o acesso ao microfone nas configurações do navegador.':'Não foi possível iniciar o microfone.')}}
-function meterLoop(){if(!analyser)return;let data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteTimeDomainData(data);let sum=0;for(let v of data){let x=(v-128)/128;sum+=x*x}let rms=Math.sqrt(sum/data.length);let level=Math.min(100,Math.round(rms*230));document.getElementById('levelText').textContent=level+'%';document.getElementById('levelBar').style.width=level+'%';raf=requestAnimationFrame(meterLoop)}
-function stopMic(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(ctx){ctx.close();ctx=null}analyser=null;cancelAnimationFrame(raf);document.getElementById('micBtn').classList.remove('live');document.getElementById('micBtn').textContent='🎤';document.getElementById('micState').textContent='Microfone desligado';document.getElementById('micText').textContent='Toque para permitir o microfone';document.getElementById('levelText').textContent='0%';document.getElementById('levelBar').style.width='0%'}
-document.getElementById('homeSongs').innerHTML=tracks.slice(0,2).map(trackHtml).join('');renderSongs();refreshBest();
+function setMicUI(active){
+  $('micBtn').classList.toggle('live',active);$('micBtn').textContent=active?'⏹':'🎤';
+  $('micState').textContent=active?'Microfone ativo':'Microfone desligado';
+  $('micText').textContent=active?'Áudio sendo captado pelo celular':'Toque para permitir o microfone';
+  $('stageMicState').textContent=active?'Ativo':'Desligado';
+  $('stageMicBtn').textContent=active?'⏹ Desligar microfone':'🎤 Ativar microfone';
+}
+function setLevel(level){for(const id of ['levelText','stageLevelText'])$(id).textContent=level+'%';for(const id of ['levelBar','stageLevelBar'])$(id).style.width=level+'%'}
+async function toggleMic(){
+  if(stream){stopMic();return}
+  if(micPending)return;
+  if(!navigator.mediaDevices?.getUserMedia){notify('Microfone indisponível. Abra o app por HTTPS.');return}
+  const request=++micRequest;micPending=true;
+  try{
+    // Create the context from the user gesture, before awaiting permission (iOS).
+    ctx=new (window.AudioContext||window.webkitAudioContext)();const localCtx=ctx;
+    await localCtx.resume();
+    const incoming=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    if(request!==micRequest||!['mic','stage'].includes(screen)){incoming.getTracks().forEach(t=>t.stop());return}
+    stream=incoming;const src=localCtx.createMediaStreamSource(stream);
+    analyser=localCtx.createAnalyser();analyser.fftSize=512;src.connect(analyser);
+    setMicUI(true);meterLoop();notify('Microfone ativado!');
+  }catch(e){if(request===micRequest){stopMic();notify(e.name==='NotAllowedError'?'Permita o acesso ao microfone nas configurações do navegador.':'Não foi possível iniciar o microfone.')}}
+  finally{if(request===micRequest)micPending=false}
+}
+function meterLoop(){if(!analyser)return;const data=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(data);let sum=0;for(const v of data){const x=(v-128)/128;sum+=x*x}setLevel(Math.min(100,Math.round(Math.sqrt(sum/data.length)*230)));raf=requestAnimationFrame(meterLoop)}
+function stopMic(){micRequest++;micPending=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(ctx){ctx.close().catch(()=>{});ctx=null}analyser=null;cancelAnimationFrame(raf);setMicUI(false);setLevel(0)}
+window.addEventListener('pagehide',stopMic);
+renderSongs();refreshBest();
 if('serviceWorker'in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script></body></html>

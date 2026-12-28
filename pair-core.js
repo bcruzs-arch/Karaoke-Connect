@@ -24,6 +24,35 @@ export async function identity(){
  await new Promise((resolve,reject)=>{let unsub=onAuthStateChanged(auth,()=>{unsub();resolve()},reject)});
  return auth.currentUser|| (await signInAnonymously(auth)).user;
 }
-export async function serverNow(){const s=await get(ref(db,'.info/serverTimeOffset'));return Date.now()+(Number(s.val())||0)}
+// .info values are maintained locally by the SDK; subscribe rather than using get().
+export function serverNow(){
+ return new Promise((resolve,reject)=>{
+  let connected=false,offset=null,settled=false;
+  const subscriptions=[];
+  const timer=setTimeout(()=>finish(Object.assign(new Error('Firebase não confirmou a conexão em 15 segundos'),{code:'database/connection-timeout'})),15000);
+  function finish(error){
+   if(settled)return;settled=true;clearTimeout(timer);
+   subscriptions.forEach(stop=>stop());
+   if(error)reject(error);else resolve(Date.now()+offset);
+  }
+  function check(){if(connected&&offset!==null)finish()}
+  function subscribe(path,handler){
+   const stop=onValue(ref(db,path),snap=>{if(!settled)handler(snap.val())},finish);
+   if(settled)stop();else subscriptions.push(stop);
+  }
+  subscribe('.info/serverTimeOffset',v=>{if(typeof v==='number'&&Number.isFinite(v))offset=v;check()});
+  subscribe('.info/connected',v=>{connected=v===true;check()});
+ });
+}
 export function show(id,msg){$(id).textContent=msg}
-export function errorText(e){if(/permission.denied/i.test(e.code||e.message||''))return 'Acesso não permitido. Confira as regras e se a sala ainda está ativa.';if(/auth\//.test(e.code||''))return 'Falha de autenticação. Confira a configuração do Firebase e o login anônimo.';return 'Não foi possível conectar. Confira a internet e tente novamente.'}
+export function errorText(e){
+ const raw=typeof e?.code==='string'?e.code:typeof e?.name==='string'?e.name:'unknown';
+ const code=/^[A-Za-z0-9_./-]{1,80}$/.test(raw)?raw:'unknown';
+ const detail=' ['+code+']';
+ if(/permission.denied/i.test(code+' '+(e?.message||'')))return 'Acesso não permitido. Confira as regras e a validade da sala.'+detail;
+ if(code==='auth/invalid-api-key')return 'Chave Web do Firebase inválida. Confira o arquivo de configuração.'+detail;
+ if(code==='auth/operation-not-allowed')return 'Ative o login anônimo no Authentication.'+detail;
+ if(code==='database/connection-timeout')return 'Firebase Realtime Database não confirmou a conexão.'+detail;
+ if(code.startsWith('auth/'))return 'Falha de autenticação. Confira a configuração e o login anônimo.'+detail;
+ return 'Falha na comunicação com Firebase.'+detail;
+}

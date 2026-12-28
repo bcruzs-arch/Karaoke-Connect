@@ -1,4 +1,4 @@
-import {$,db,ref,set,update,remove,onValue,onDisconnect,identity,serverNow,randomId,randomDigits,validId,show,errorText} from './pair-core.js';
+import {$,db,ref,set,update,remove,onValue,onDisconnect,identity,serverNow,randomId,randomDigits,validId,show,errorText} from './pair-core.js?v=3.0.1';
 let uid=null,rid=null,roomRef=null,codeRef=null,unsub=null,expireTimer=null,codeTimer=null,activeMember=null,lastCommand=null,epoch=0,starting=false,approving=false;
 let player=null,playerReady=false,playerEpoch=0,pendingVideo=null,desiredPlay=true,ytPromise=null;
 function toggle(id,hidden){$(id).hidden=hidden}
@@ -37,7 +37,7 @@ function runCommand(c){if(!c||c.id===lastCommand)return;lastCommand=c.id;
 async function endRoom(msg='Sessão encerrada.'){
  const oldRoom=roomRef,oldCode=codeRef;epoch++;if(unsub)unsub();unsub=null;clearTimeout(expireTimer);clearTimeout(codeTimer);roomRef=codeRef=null;rid=null;activeMember=null;lastCommand=null;starting=false;approving=false;clearPlayer();toggle('session',true);toggle('start',false);$('start').disabled=true;show('error','');
  try{if(oldCode){await remove(oldCode).catch(()=>{});await onDisconnect(oldCode).cancel().catch(()=>{})}if(oldRoom){await remove(oldRoom);await onDisconnect(oldRoom).cancel().catch(()=>{})}show('error',msg)}
- catch(e){show('error','Sessão terminada nesta TV. O código expira automaticamente.')}
+ catch(e){show('error',msg+' (Limpeza automática pendente.)')}
  finally{$('start').disabled=false}
 }
 async function approve(requestUid,pin){
@@ -59,18 +59,24 @@ function renderRoom(snap){
  }
 }
 $('start').onclick=async()=>{
- if(starting||roomRef)return;starting=true;$('start').disabled=true;show('error','Conectando…');const current=++epoch;
+ if(starting||roomRef)return;starting=true;$('start').disabled=true;show('error','Conectando…');const current=++epoch;let phase='Autenticação';
  try{
- uid=(await identity()).uid;const now=await serverNow();if(current!==epoch)return;rid=randomId();roomRef=ref(db,'rooms/'+rid);
+ show('error','1/4 — Autenticando no Firebase…');uid=(await identity()).uid;
+ phase='Conexão e relógio';show('error','2/4 — Conectando ao banco…');const now=await serverNow();
+ if(current!==epoch)return;phase='Criação da sala';show('error','3/4 — Criando a sala…');rid=randomId();roomRef=ref(db,'rooms/'+rid);
  await set(roomRef,{owner:uid,expiresAt:now+7200000});await onDisconnect(roomRef).remove();
- let code=null;
- for(let i=0;i<8;i++){const candidate=randomDigits(6),r=ref(db,'codes/'+candidate);try{await set(r,{owner:uid,room:rid,expiresAt:now+600000});code=candidate;codeRef=r;await onDisconnect(r).remove();break}catch(e){if(i===7)throw e}}
+ phase='Criação do código';show('error','4/4 — Gerando o código…');let code=null;
+ for(let i=0;i<8;i++){
+  const candidate=randomDigits(6),r=ref(db,'codes/'+candidate);
+  try{await set(r,{owner:uid,room:rid,expiresAt:now+600000})}catch(e){if(!/permission.denied/i.test((e.code||'')+' '+(e.message||''))||i===7)throw e;continue}
+  code=candidate;codeRef=r;await onDisconnect(r).remove();break;
+ }
  if(!code)throw Error('Não foi possível criar código');
  show('code',code);show('status','Aguardando o celular');show('error','');toggle('start',true);toggle('session',false);
  unsub=onValue(roomRef,renderRoom,e=>{endRoom(errorText(e))});
  codeTimer=setTimeout(()=>{if(!activeMember)endRoom('Código expirado. Gere outro.')},600000);
  expireTimer=setTimeout(()=>endRoom('Sessão expirada. Gere outro código.'),7200000);
- }catch(e){await endRoom(errorText(e))}
+ }catch(e){console.error('Karaoke Connect V3.0.1 — etapa:',phase,'código:',e?.code||e?.name||'unknown');await endRoom(phase+': '+errorText(e))}
  finally{starting=false;if(!roomRef)$('start').disabled=false}
 };
 $('end').onclick=()=>endRoom();

@@ -1,9 +1,17 @@
 import {$,db,ref,set,update,remove,onValue,onDisconnect,identity,serverNow,randomId,randomDigits,validId,show,errorText} from './pair-core.js?v=4.0.0';
-import {createVoiceReceiver} from './voice-tv.js?v=4.0.0';
+import {createVoiceReceiver} from './voice-tv.js?v=4.1.0';
 const voice=createVoiceReceiver();
 let uid=null,rid=null,roomRef=null,codeRef=null,unsub=null,expireTimer=null,codeTimer=null,activeMember=null,lastCommand=null,epoch=0,starting=false,approving=false;
 let player=null,playerReady=false,playerEpoch=0,pendingVideo=null,desiredPlay=true,ytPromise=null;
 function toggle(id,hidden){$(id).hidden=hidden}
+const musicVolume=$('musicVolume');
+function applyMusicVolume(){
+ const level=Math.max(0,Math.min(100,Math.round(Number(musicVolume.value)||0)));
+ show('musicVolumeText',level+'%');
+ if(playerReady&&player&&typeof player.setVolume==='function')player.setVolume(level);
+}
+musicVolume.oninput=applyMusicVolume;
+musicVolume.onchange=applyMusicVolume;
 function loadYT(){
  if(window.YT?.Player)return Promise.resolve(window.YT);
  if(ytPromise)return ytPromise;
@@ -17,14 +25,14 @@ function clearPlayer(){playerEpoch++;pendingVideo=null;playerReady=false;if(play
 async function loadVideo(cmd){
  if(!validId(cmd.videoId))return;
  pendingVideo=cmd;desiredPlay=true;show('videoTitle',cmd.title||'Vídeo selecionado');show('playerStatus','Abrindo player do YouTube…');
- if(playerReady&&player){player.loadVideoById(cmd.videoId);return}
+ if(playerReady&&player){player.loadVideoById(cmd.videoId);applyMusicVolume();return}
  if(player)return;
  const currentEpoch=playerEpoch;
  try{
   const YT=await loadYT();if(currentEpoch!==playerEpoch||!pendingVideo||player)return;
   const slot=document.createElement('div');slot.id='yt-slot';$('stage').replaceChildren(slot);
   player=new YT.Player('yt-slot',{width:'100%',height:'100%',videoId:pendingVideo.videoId,playerVars:{playsinline:1,controls:1,origin:location.origin},events:{
-   onReady:()=>{if(currentEpoch!==playerEpoch||!player)return;playerReady=true;const iframe=player.getIframe();iframe.title='Player oficial do YouTube';iframe.setAttribute('referrerpolicy','strict-origin-when-cross-origin');if(pendingVideo){if(desiredPlay)player.loadVideoById(pendingVideo.videoId);else player.cueVideoById(pendingVideo.videoId)}show('playerStatus','Player pronto. Use o Play da TV se necessário.');},
+   onReady:()=>{if(currentEpoch!==playerEpoch||!player)return;playerReady=true;applyMusicVolume();const iframe=player.getIframe();iframe.title='Player oficial do YouTube';iframe.setAttribute('referrerpolicy','strict-origin-when-cross-origin');if(pendingVideo){if(desiredPlay)player.loadVideoById(pendingVideo.videoId);else player.cueVideoById(pendingVideo.videoId)}applyMusicVolume();show('playerStatus','Player pronto. Use o Play da TV se necessário.');},
    onStateChange:e=>{if(currentEpoch!==playerEpoch)return;if(e.data===1)show('playerStatus','Reproduzindo');else if(e.data===2)show('playerStatus','Pausado');else if(e.data===0)show('playerStatus','Vídeo finalizado')},
    onAutoplayBlocked:()=>{if(currentEpoch===playerEpoch)show('playerStatus','Toque no Play com o controle da TV para liberar a reprodução.')},
    onError:()=>{if(currentEpoch===playerEpoch)show('playerStatus','O vídeo não pôde ser reproduzido. Escolha outro vídeo que permita incorporação.')}
@@ -78,7 +86,7 @@ $('start').onclick=async()=>{
  unsub=onValue(roomRef,renderRoom,e=>{endRoom(errorText(e))});
  codeTimer=setTimeout(()=>{if(!activeMember)endRoom('Código expirado. Gere outro.')},600000);
  expireTimer=setTimeout(()=>endRoom('Sessão expirada. Gere outro código.'),7200000);
- }catch(e){console.error('Karaoke Connect V4 — etapa:',phase,'código:',e?.code||e?.name||'unknown');await endRoom(phase+': '+errorText(e))}
+ }catch(e){console.error('Karaoke Connect V4.1 — etapa:',phase,'código:',e?.code||e?.name||'unknown');await endRoom(phase+': '+errorText(e))}
  finally{starting=false;if(!roomRef)$('start').disabled=false}
 };
 $('end').onclick=()=>endRoom();

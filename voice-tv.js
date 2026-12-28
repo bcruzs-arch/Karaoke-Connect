@@ -36,7 +36,7 @@ export function createVoiceReceiver(){
    const local=peerForLocal();pc=local;
    local.ontrack=e=>{
     if(current!==epoch||pc!==local||e.track.kind!=='audio')return;
-    output.muted=true;output.volume=Math.min(0.5,Number(volume.value)/100);output.srcObject=e.streams?.[0]||new MediaStream([e.track]);
+    output.muted=true;output.volume=Math.min(1,Math.max(0,Number(volume.value)/100||0));output.srcObject=e.streams?.[0]||new MediaStream([e.track]);
     // Do not output audible audio until the TV operator explicitly enables it.
     hear.disabled=false;silent.disabled=false;status('Voz recebida. Abaixe o volume da TV e toque em Ouvir voz.');
    };
@@ -51,11 +51,11 @@ export function createVoiceReceiver(){
  }
  hear.onclick=async()=>{
   if(!output.srcObject)return;
-  try{output.volume=Math.min(0.5,Number(volume.value)/100);output.muted=false;await output.play();status('Voz audível na TV. Se houver eco, silencie imediatamente.')}
+  try{output.volume=Math.min(1,Math.max(0,Number(volume.value)/100||0));output.muted=false;await output.play();status('Voz audível na TV. Se houver eco, silencie imediatamente.')}
   catch(e){output.muted=true;status('O navegador bloqueou o som. Toque em Ouvir voz novamente.')}
  };
  silent.onclick=()=>{output.muted=true;output.pause();status('Saída de voz silenciada. Use Ouvir voz para reativar.')};
- volume.oninput=()=>{output.volume=Math.min(0.5,Number(volume.value)/100);show('voiceVolumeText',volume.value+'%')};
+ volume.oninput=volume.onchange=()=>{output.volume=Math.min(1,Math.max(0,Number(volume.value)/100||0));show('voiceVolumeText',volume.value+'%')};
  output.muted=true;output.volume=0.1;hear.disabled=true;silent.disabled=true;
  window.addEventListener('pagehide',()=>{closePeer()});
  return {receive,stop};

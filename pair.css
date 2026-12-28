@@ -24,3 +24,8 @@ body.tv .stage iframe,body.tv .stage #yt-slot{height:100%;width:100%;min-height:
 body.tv .stage p{padding:25px;text-align:center}
 .req{padding:12px 0;border-top:1px solid #ffffff20}
 @media(max-width:700px){body.tv main{padding:16px}body.tv .grid{grid-template-columns:1fr}}
+
+.voice-panel{border-top:1px solid #ffffff20;margin-top:20px;padding-top:18px}.voice-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.voice-stats>div{background:#100d1b;border:1px solid #ffffff13;border-radius:12px;padding:10px}
+.voice-stats span{display:block;color:var(--muted);font-size:12px}.voice-stats strong{display:block;font-size:20px;color:var(--mint)}
+#voiceVolume{padding:0;accent-color:var(--purple)}

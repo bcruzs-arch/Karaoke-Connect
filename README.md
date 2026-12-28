@@ -1,28 +1,37 @@
-# Karaoke Connect V3 — Pareamento de TV (protótipo)
-Mantém a V2, com player oficial do YouTube, biblioteca local e medidor de microfone. Acrescenta **tv.html** e **controle.html**.
+# Karaoke Connect V4 — Microfone sem fio (protótipo)
+Base: V3.0.1 validada pelo usuário. Mantém a biblioteca V2, player oficial do YouTube, pareamento e comandos de vídeo.
 
-## Antes de publicar
-No console Firebase do projeto Karaoke Connect:
-1. Realtime Database > Regras. Substitua o texto pelo conteúdo integral de `firebase-rules.json` e clique em Publicar. Não utilize regras abertas.
-2. Authentication > Método de login: Anônimo ativado.
-3. Authentication > Configurações > Domínios autorizados: se necessário, adicione `bcruzs-arch.github.io`.
-4. A configuração pública do SDK web está em `firebase-config.js`, transcrita da tela de registro do aplicativo. Confira com Configurações do projeto > Seus apps caso a autenticação falhe. Não utilize chaves de conta de serviço nem uma chave da API do YouTube nesta configuração.
+## 1. Firebase (não criar outro projeto)
+Abra Realtime Database > Regras no projeto existente. Substitua o conteúdo integral pelas novas regras em `firebase-rules.json` e clique em Publicar.
+O Firebase continua responsável por pareamento e sinalização WebRTC; ele não transporta nem grava a voz.
+Mantenha Authentication > Anônimo ativado. As ofertas e respostas WebRTC ficam somente nas salas autorizadas, com limite de tamanho e remoção ao encerrar a sessão. Não abra leitura/escrita pública do banco.
 
-## Publicar
-Extraia o ZIP e envie os arquivos de aplicativo à raiz do repositório, mantendo a branch main. O arquivo firebase-rules.json é destinado ao console Firebase; não é necessário enviá-lo ao GitHub. Faça commit e aguarde a publicação. Recarregue o aplicativo e feche/reabra abas se o cache antigo persistir.
+## 2. GitHub Pages
+Envie os arquivos extraídos para a raiz de bcruzs-arch/Karaoke-Connect, branch main, substituindo versões antigas.
+O arquivo firebase-rules.json é destinado ao console Firebase; não precisa entrar no GitHub.
+Aguarde o deploy. Abra https://bcruzs-arch.github.io/Karaoke-Connect/tv.html?v=400 na TV e https://bcruzs-arch.github.io/Karaoke-Connect/controle.html?v=400 no iPhone. Confira se ambos exibem V4.
+Se aparecer a versão antiga, teste uma aba privada ou limpe o cache do navegador do site.
 
-## Testar
-1. Na TV abra https://bcruzs-arch.github.io/Karaoke-Connect/tv.html e selecione Gerar código de pareamento.
-2. No iPhone abra https://bcruzs-arch.github.io/Karaoke-Connect/controle.html ou Início > Conexão > Modo controle.
-3. Digite os seis números da TV. O celular mostra um PIN de quatro números para confirmar.
-4. Na TV autorize somente o PIN idêntico ao do seu celular.
-5. No celular escolha um vídeo da biblioteca ou cole um link de um vídeo autorizado para o teste. Toque Enviar para a TV.
-6. Caso a TV bloqueie autoplay, pressione Play no player do YouTube com o controle remoto. Teste os comandos Reproduzir e Pausar no iPhone.
-7. Encerre a sessão na TV ou desconecte o telefone.
+## 3. Primeiro teste de voz (sem playback)
+1. Coloque ambos os dispositivos na MESMA rede Wi-Fi, de preferência sem isolamento de clientes. Deixe a TV com volume físico baixo.
+2. Gere o código de pareamento na TV e confirme o PIN do iPhone como na V3.
+3. No controle, deixe o vídeo pausado e clique em Ativar microfone na TV. Permita o microfone no navegador.
+4. Aguarde o sinal Voz recebida na TV. A saída de voz começa muda; selecione Ouvir voz conscientemente. O controle da interface inicia em 10%, mas a TV pode não respeitar o volume programático; também ajuste o controle físico.
+5. Fale uma palavra curta em volume normal. Se tiver eco, microfonia ou atraso incômodo, use Silenciar na TV ou Desligar microfone no celular imediatamente.
+6. Confira RTT, buffer de recepção e se os status indicam conexão. Leia os números após alguns segundos; alguns navegadores não disponibilizam todos os dados.
+7. Teste Silenciar voz e Desligar microfone no celular. Confira se a voz para e o ícone de microfone do iPhone some.
+8. Só depois repita com o vídeo tocando em volume baixo.
 
-## Segurança e limites
-- Autenticação anônima, código expira em 10 min, sala em 2h.
-- Sem leitura pública do banco ou listagem de códigos. O PIN é uma confirmação visual; não é senha de login. Somente o celular autorizado pode escrever comandos e o dono da sala pode aprová-lo.
-- Este é um protótipo para testes pessoais. Antes de publicar amplamente, configure App Check compatível com os dispositivos e controles de abuso/rate limiting; regras do banco não limitam tentativas de códigos.
-- A comunicação de comandos usa Firebase pela internet, não transporta áudio; WebRTC e latência de voz ainda pendentes. A pesquisa integrada no YouTube também está pendente. Não há download/extrator de áudio; player oficial e restrições do YouTube são mantidos.
-- Alguns navegadores de TV podem ser incompatíveis com o SDK ou bloquear autoplay. Testes reais no Firebase/iPhone/TCL ainda necessários.
+## Indicadores de atraso
+- RTT: ida e volta de rede da conexão WebRTC, não atraso da voz.
+- Buffer de recepção: tempo médio recente no jitter buffer do receptor, quando o navegador fornece a estatística.
+- Nenhum indicador mede o atraso total microfone→alto-falante, que inclui processamento e saída física.
+Para medir atraso acústico de ponta a ponta, use um terceiro aparelho para gravar um som curto (por exemplo, uma palma moderada) e a resposta da TV, com o playback desligado. Depois compare as duas ocorrências no áudio da gravação. Evite sons fortes e volumes elevados. A meta de 20 ms é experimental, não garantia.
+
+## Limitações
+- WebRTC direto com candidatos locais; não há servidor TURN, STUN externo nem roteamento do áudio pelo Firebase. Pode falhar se o Wi-Fi bloquear comunicação entre clientes, se o navegador não suportar WebRTC ou se o Safari/TV não trocar candidatos locais compatíveis.
+- Alguns navegadores de TV podem bloquear áudio até interação com o controle.
+- Não há processamento de afinação, ranking real ou pesquisa integrada YouTube.
+- O volume digital da saída é limitado a 50% no controle, mas o volume físico depende do aparelho.
+- Testes de lógica/sinalização foram simulados; ainda não houve teste real com microfone iOS e alto-falantes TCL.
+- Protótipo de uso pessoal; antes de disponibilizar publicamente, adicionar App Check e proteção contra abuso de salas.

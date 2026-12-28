@@ -24,7 +24,7 @@
     "rooms": {
       "$room": {
         ".read": "auth != null && (data.child('owner').val() === auth.uid || (data.child('member').val() === auth.uid && data.child('expiresAt').val() > now))",
-        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid && !newData.child('member').exists() && !newData.child('command').exists() && !newData.child('requests').exists()) || (data.exists() && data.child('owner').val() === auth.uid && (!newData.exists() || newData.child('owner').val() === auth.uid)))",
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid && !newData.child('member').exists() && !newData.child('command').exists() && !newData.child('requests').exists() && !newData.child('voice').exists()) || (data.exists() && data.child('owner').val() === auth.uid && (!newData.exists() || newData.child('owner').val() === auth.uid)))",
         ".validate": "$room.matches(/^[a-f0-9]{32}$/) && newData.hasChildren(['owner','expiresAt'])",
         "owner": {
           ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
@@ -73,6 +73,36 @@
         },
         "$other": {
           ".validate": false
+        },
+        "voice": {
+          "offer": {
+            ".write": "auth != null && root.child('rooms').child($room).child('member').val() === auth.uid && root.child('rooms').child($room).child('expiresAt').val() > now",
+            ".validate": "newData.hasChildren(['id','sdp'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/)"
+            },
+            "sdp": {
+              ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 20000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "answer": {
+            ".validate": "newData.hasChildren(['id','sdp']) && newData.child('id').val() === root.child('rooms').child($room).child('voice').child('offer').child('id').val()",
+            "id": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/)"
+            },
+            "sdp": {
+              ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 20000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

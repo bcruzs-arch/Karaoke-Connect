@@ -1,4 +1,6 @@
-import {$,db,ref,set,update,remove,onValue,onDisconnect,identity,serverNow,randomId,randomDigits,validId,show,errorText} from './pair-core.js?v=3.0.1';
+import {$,db,ref,set,update,remove,onValue,onDisconnect,identity,serverNow,randomId,randomDigits,validId,show,errorText} from './pair-core.js?v=4.0.0';
+import {createVoiceReceiver} from './voice-tv.js?v=4.0.0';
+const voice=createVoiceReceiver();
 let uid=null,rid=null,roomRef=null,codeRef=null,unsub=null,expireTimer=null,codeTimer=null,activeMember=null,lastCommand=null,epoch=0,starting=false,approving=false;
 let player=null,playerReady=false,playerEpoch=0,pendingVideo=null,desiredPlay=true,ytPromise=null;
 function toggle(id,hidden){$(id).hidden=hidden}
@@ -35,7 +37,7 @@ function runCommand(c){if(!c||c.id===lastCommand)return;lastCommand=c.id;
  else if(c.action==='pause'){desiredPlay=false;if(playerReady&&player)player.pauseVideo();}
 }
 async function endRoom(msg='Sessão encerrada.'){
- const oldRoom=roomRef,oldCode=codeRef;epoch++;if(unsub)unsub();unsub=null;clearTimeout(expireTimer);clearTimeout(codeTimer);roomRef=codeRef=null;rid=null;activeMember=null;lastCommand=null;starting=false;approving=false;clearPlayer();toggle('session',true);toggle('start',false);$('start').disabled=true;show('error','');
+ const oldRoom=roomRef,oldCode=codeRef;voice.stop();epoch++;if(unsub)unsub();unsub=null;clearTimeout(expireTimer);clearTimeout(codeTimer);roomRef=codeRef=null;rid=null;activeMember=null;lastCommand=null;starting=false;approving=false;clearPlayer();toggle('session',true);toggle('start',false);$('start').disabled=true;show('error','');
  try{if(oldCode){await remove(oldCode).catch(()=>{});await onDisconnect(oldCode).cancel().catch(()=>{})}if(oldRoom){await remove(oldRoom);await onDisconnect(oldRoom).cancel().catch(()=>{})}show('error',msg)}
  catch(e){show('error',msg+' (Limpeza automática pendente.)')}
  finally{$('start').disabled=false}
@@ -51,7 +53,7 @@ function renderRoom(snap){
  const v=snap.val();if(activeMember&&!v.member){endRoom('Celular desconectado. Gere um novo código.');return}
  activeMember=v.member||null;
  const container=$('requests');container.replaceChildren();
- if(activeMember){show('status','Celular pareado');show('code','✓');runCommand(v.command);return}
+ if(activeMember){show('status','Celular pareado');show('code','✓');runCommand(v.command);voice.receive(rid,activeMember,v.voice?.offer);return}
  for(const [requestUid,data] of Object.entries(v.requests||{}).slice(0,30)){
   if(!data||!/^\d{4}$/.test(data.pin)||data.approved)continue;
   const item=document.createElement('div');item.className='req';const p=document.createElement('p');p.textContent='PIN solicitado: '+data.pin;
@@ -76,7 +78,7 @@ $('start').onclick=async()=>{
  unsub=onValue(roomRef,renderRoom,e=>{endRoom(errorText(e))});
  codeTimer=setTimeout(()=>{if(!activeMember)endRoom('Código expirado. Gere outro.')},600000);
  expireTimer=setTimeout(()=>endRoom('Sessão expirada. Gere outro código.'),7200000);
- }catch(e){console.error('Karaoke Connect V3.0.1 — etapa:',phase,'código:',e?.code||e?.name||'unknown');await endRoom(phase+': '+errorText(e))}
+ }catch(e){console.error('Karaoke Connect V4 — etapa:',phase,'código:',e?.code||e?.name||'unknown');await endRoom(phase+': '+errorText(e))}
  finally{starting=false;if(!roomRef)$('start').disabled=false}
 };
 $('end').onclick=()=>endRoom();

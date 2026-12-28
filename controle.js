@@ -1,7 +1,9 @@
-import {$,db,ref,set,get,remove,onValue,identity,randomId,randomDigits,parseVideoId,validId,show,errorText} from './pair-core.js';
+import {$,db,ref,set,get,remove,onValue,identity,randomId,randomDigits,parseVideoId,validId,show,errorText} from './pair-core.js?v=4.0.0';
+import {createVoiceSender} from './voice-phone.js?v=4.0.0';
 let uid=null,room=null,requestRef=null,unsubRequest=null,unsubRoom=null,connected=false,busy=false,joinEpoch=0;
+const voice=createVoiceSender(()=>connected?room:null);
 function toggle(id,hidden){$(id).hidden=hidden}
-function reset(){joinEpoch++;if(unsubRequest)unsubRequest();if(unsubRoom)unsubRoom();unsubRequest=unsubRoom=null;room=null;requestRef=null;connected=false;busy=false;$('join').disabled=false;toggle('joinForm',false);toggle('pending',true);toggle('controls',true);toggle('disconnect',true)}
+function reset(){voice.stop();joinEpoch++;if(unsubRequest)unsubRequest();if(unsubRoom)unsubRoom();unsubRequest=unsubRoom=null;room=null;requestRef=null;connected=false;busy=false;$('join').disabled=false;toggle('joinForm',false);toggle('pending',true);toggle('controls',true);toggle('disconnect',true)}
 function savedVideos(){try{const v=JSON.parse(localStorage.getItem('kc_youtube_v2')||'[]');return Array.isArray(v)?v.filter(t=>t&&validId(t.id)&&typeof t.title==='string').slice(0,100):[]}catch{return []}}
 for(const t of savedVideos()){const o=document.createElement('option');o.value=t.id;o.textContent=t.title;o.dataset.title=t.title;$('saved').append(o)}
 $('saved').addEventListener('change',()=>{const o=$('saved').selectedOptions[0];if(validId(o.value)){$('videoUrl').value='https://youtu.be/'+o.value;$('title').value=o.dataset.title.slice(0,100)}});
@@ -21,7 +23,7 @@ $('joinForm').addEventListener('submit',async e=>{
   unsubRequest=onValue(requestRef,snap=>{
    if(epoch!==joinEpoch)return;
    const val=snap.val();
-   if(val?.approved&&!connected){connected=true;busy=false;toggle('pending',true);toggle('controls',false);show('status','TV pareada!');unsubRoom=onValue(ref(db,'rooms/'+room),rs=>{if(!rs.exists()||rs.val().member!==uid){reset();show('status','Sessão encerrada pela televisão.')}},()=>{reset();show('status','Sessão encerrada.');});}
+   if(val?.approved&&!connected){connected=true;busy=false;toggle('pending',true);toggle('controls',false);show('status','TV pareada!');unsubRoom=onValue(ref(db,'rooms/'+room),rs=>{if(!rs.exists()||rs.val().member!==uid){reset();show('status','Sessão encerrada pela televisão.');return}voice.receive(rs.val().voice?.answer)},()=>{reset();show('status','Sessão encerrada.');});}
    else if(!val){reset();show('status','Solicitação encerrada. Gere outro código na TV.')}
   },e=>{reset();show('status','');show('error',errorText(e))});
  }catch(e){if(epoch===joinEpoch){reset();show('status','');show('error','Não foi possível encontrar ou parear com essa TV. Confira o código, as regras e a conexão.');}}
